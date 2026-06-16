@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Pulse</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%25233b82f6'%3E%3Cpath d='M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2zm1 17.93V13h4.93A8.006 8.006 0 0 1 13 19.93zM11 19.93A8.006 8.006 0 0 1 7.07 13H11v6.93zM11 11H7.07A8.006 8.006 0 0 1 11 4.07V11zm2 0V4.07A8.006 8.006 0 0 1 16.93 11H13z'/%3E%3C/svg%3E">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="glow-bg-secondary"></div>
+
+    <div class="app-container">
+        <!-- Sidebar / Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                        <path d="M3 5V19A9 3 0 0 0 21 19V5"></path>
+                        <path d="M3 12A9 3 0 0 0 21 12"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1>BigQuery</h1>
+                    <span class="logo-badge">Release Pulse</span>
+                </div>
+            </div>
+
+            <p class="app-description">
+                Monitor the latest Google Cloud BigQuery updates, search features, and share highlights directly to the developer community.
+            </p>
+
+            <div class="stats-card">
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-features">0</span>
+                    <span class="stat-label">Features</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-issues">0</span>
+                    <span class="stat-label">Issues / Fixes</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-deprecations">0</span>
+                    <span class="stat-label">Deprecations</span>
+                </div>
+            </div>
+
+            <div class="meta-info">
+                <div>
+                    <span class="meta-label">Last fetched:</span>
+                    <span id="last-fetched-time" class="meta-value">Never</span>
+                </div>
+                <div>
+                    <span class="meta-label">Status:</span>
+                    <span id="fetch-source" class="meta-value">-</span>
+                </div>
+            </div>
+
+            <!-- Toast alert inside sidebar -->
+            <div id="toast" class="toast-alert hidden"></div>
+        </header>
+
+        <!-- Main Content Section -->
+        <main class="app-main">
+            <!-- Controls Bar -->
+            <div class="controls-bar">
+                <div class="search-container">
+                    <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search updates (e.g. Gemini, SQL, continuous)..." autocomplete="off">
+                    <button id="search-clear-btn" class="clear-btn hidden">&times;</button>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="theme-toggle" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
+                        <!-- Dark Mode Icon (Moon) -->
+                        <svg class="moon-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                        <!-- Light Mode Icon (Sun) -->
+                        <svg class="sun-icon hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                    </button>
+                    <button id="refresh-btn" class="refresh-button">
+                        <svg class="spinner-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M23 4v6h-6M1 20v-6h6"></path>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                        <span>Refresh Notes</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="filter-pills-container">
+                <button class="pill active" data-filter="all">All Updates</button>
+                <button class="pill" data-filter="feature">Features</button>
+                <button class="pill" data-filter="issue">Issues & Fixes</button>
+                <button class="pill" data-filter="deprecation">Deprecations</button>
+                <button class="pill" data-filter="other">Others</button>
+            </div>
+
+            <!-- Feed Timeline Container -->
+            <div class="feed-timeline" id="feed-container">
+                <!-- Skeletal loaders will be shown here initially -->
+                <div class="skeletal-group">
+                    <div class="skeletal-day-header"></div>
+                    <div class="skeletal-card"></div>
+                    <div class="skeletal-card"></div>
+                </div>
+                <div class="skeletal-group">
+                    <div class="skeletal-day-header"></div>
+                    <div class="skeletal-card"></div>
+                </div>
+            </div>
+            
+            <!-- Empty state -->
+            <div id="empty-state" class="empty-state hidden">
+                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    <line x1="8" y1="11" x2="14" y2="11"></line>
+                </svg>
+                <h3>No release notes match your filters</h3>
+                <p>Try adjusting your search terms or choosing a different filter pill.</p>
+                <button id="reset-filters-btn">Clear Filters</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Twitter / X Composition Modal -->
+    <div id="tweet-modal" class="modal hidden">
+        <div class="modal-overlay" id="modal-close-overlay"></div>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Draft Community Post</h3>
+                <button class="close-modal-btn" id="modal-close-btn" aria-label="Close Modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Twitter Mock Box -->
+                <div class="twitter-mock">
+                    <div class="mock-author">
+                        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=100&h=100&q=80" alt="Avatar" class="mock-avatar">
+                        <div class="mock-author-info">
+                            <span class="mock-name">Google Cloud Releases</span>
+                            <span class="mock-handle">@gcloud_releases</span>
+                        </div>
+                        <div class="x-logo">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="mock-textarea-container">
+                        <textarea id="tweet-textarea" rows="5" placeholder="Compose your post..."></textarea>
+                    </div>
+                    <div class="mock-footer">
+                        <div class="character-counter-group">
+                            <!-- Progress Ring -->
+                            <div class="progress-ring-container">
+                                <svg class="progress-ring" width="24" height="24">
+                                    <circle class="progress-ring-bg" stroke="var(--bg-card-border)" stroke-width="2" fill="transparent" r="10" cx="12" cy="12"/>
+                                    <circle id="progress-circle" class="progress-ring-bar" stroke="var(--accent-blue)" stroke-width="2" fill="transparent" r="10" cx="12" cy="12"/>
+                                </svg>
+                                <span id="char-counter" class="counter-text">280</span>
+                            </div>
+                        </div>
+                        <button id="tweet-intent-btn" class="tweet-submit-btn">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                            </svg>
+                            <span>Post on X</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Script -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

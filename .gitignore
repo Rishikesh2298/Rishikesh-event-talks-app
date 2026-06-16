@@ -1,0 +1,29 @@
+# Python bytecode / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.flaskenv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Project-specific cache/temp files
+feed_cache.json
+
+# Screenshots / Dev artifacts
+*.png
+*.log
+
+# Editor-specific files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
